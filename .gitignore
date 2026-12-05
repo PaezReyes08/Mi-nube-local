@@ -1,0 +1,16 @@
+﻿venv/
+.venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.exe
+archivos/
+*-WIN-1MJUMOKIJDK.*
+Iniciar_Servidor.bat
+convertir_icono.py
+crear_icono_valido.py
+verificar_dependencias.py
+.DS_Store
+Thumbs.db
+.vscode/

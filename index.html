@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Nube Local</title>
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M46 46H18a10 10 0 0 1-1-19.93A14 14 0 0 1 44.9 22 10 10 0 0 1 46 46z'/%3E%3Cpath fill='white' d='M32 30v8m0 0l-3-3m3 3l3-3' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Resaltador de Código Ligero (Highlight.js) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <!-- Visores Ligeros de Microsoft Office (Word, Excel, PowerPoint/ZIP) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.mini.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body {
+            background-color: #f1f5f9;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .dark body {
+            background-color: #090d16;
+            background-image: radial-gradient(#1e293b 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .drop-active {
+            border-color: #2563eb !important;
+            background-color: rgba(37, 99, 235, 0.08) !important;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+        /* Estilos para tablas Excel y documentos Word en Vista Previa */
+        .excel-preview table { border-collapse: collapse; width: 100%; font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+        .excel-preview td, .excel-preview th { border: 1px solid #cbd5e1; padding: 6px 10px; white-space: nowrap; }
+        .excel-preview tr:nth-child(even) { background-color: #f8fafc; }
+        .word-preview h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.75rem; }
+        .word-preview h2 { font-size: 1.25rem; font-weight: 600; margin-top: 1rem; margin-bottom: 0.5rem; }
+        .word-preview p { margin-bottom: 0.65rem; line-height: 1.6; }
+        .word-preview table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+        .word-preview td, .word-preview th { border: 1px solid #cbd5e1; padding: 6px 8px; }
+        .word-preview ul, .word-preview ol { margin-left: 1.5rem; margin-bottom: 0.75rem; list-style: revert; }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 min-h-screen py-6 px-4 sm:px-6 font-sans antialiased transition-colors duration-200">
+    
+    <!-- Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Contenedor Principal Centrado -->
+    <div class="max-w-5xl mx-auto bg-white dark:bg-slate-900 rounded-2xl shadow-xl shadow-slate-200/70 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+        
+        <!-- Cabecera -->
+        <header class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
+                    <i class="fa-solid fa-cloud text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Mi Nube Local</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Clasificación automática y gestión de archivos en red</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Medidor de almacenamiento en disco -->
+                <div title="Espacio disponible en el disco duro del servidor" class="hidden sm:flex items-center gap-2.5 bg-slate-100/90 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                    <i class="fa-solid fa-hard-drive text-slate-500 dark:text-slate-400 text-xs"></i>
+                    <div class="text-left">
+                        <div class="flex items-center justify-between gap-2 text-[10px] font-mono leading-tight">
+                            <span id="disk-free-label" class="font-bold text-slate-700 dark:text-slate-200">-- libre</span>
+                            <span id="disk-pct-label" class="text-slate-400">--%</span>
+                        </div>
+                        <div class="w-24 bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 mt-1 overflow-hidden">
+                            <div id="disk-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón Ir a archivos -->
+                <button onclick="abrirCarpetaLocal(carpetaActual === 'todas' ? null : carpetaActual)" title="Abrir carpeta 'archivos' en el explorador del equipo" class="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 px-3.5 py-2 rounded-xl border border-amber-200/80 dark:border-amber-800/60 text-xs font-semibold transition">
+                    <i class="fa-solid fa-folder-tree"></i>
+                    <span>Ir a archivos</span>
+                </button>
+
+                <!-- IP Copiable -->
+                <button onclick="copiarUrlServidor()" title="Haz clic para copiar la dirección" class="flex items-center gap-2 bg-slate-100 hover:bg-blue-50 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-slate-700 transition group">
+                    <i class="fa-solid fa-wifi text-blue-600 dark:text-blue-400 text-xs"></i>
+                    <span id="ip-display" class="font-mono text-xs sm:text-sm font-semibold">Detectando...</span>
+                    <i class="fa-regular fa-copy text-slate-400 group-hover:text-blue-600 text-xs ml-0.5"></i>
+                </button>
+
+                <!-- Botón Tema -->
+                <button id="theme-toggle" title="Cambiar tema claro/oscuro" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200/70 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center transition">
+                    <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="p-6 space-y-6">
+            
+            <!-- Bloque Superior: Zona de Subida + Tarjeta QR -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                
+                <!-- Zona de Subida Intuitiva -->
+                <section id="drop-zone" class="lg:col-span-2 p-6 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 flex flex-col justify-between transition-all">
+                    <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                        <div class="w-14 h-14 rounded-2xl bg-blue-100 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                <h2 class="text-base font-bold text-slate-800 dark:text-white">Sube archivos o carpetas completas</h2>
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">Máx. 10 GB</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Arrastra archivos o una carpeta entera; todo se separa automáticamente en <strong>Imágenes</strong>, <strong>Documentos</strong>, <strong>Videos</strong>, <strong>Audios</strong> y <strong>Otros</strong>.</p>
+                        </div>
+                    </div>
+
+                    <form id="form" class="mt-5 flex flex-col sm:flex-row gap-2">
+                        <label for="archivo" class="flex-1 cursor-pointer bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition min-w-0">
+                            <span id="file-label" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">Ningún archivo seleccionado...</span>
+                            <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-lg shrink-0">Archivos</span>
+                        </label>
+                        <input type="file" id="archivo" multiple class="hidden">
+
+                        <label for="carpeta-input" title="Seleccionar una carpeta completa del equipo" class="cursor-pointer bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/70 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-center gap-1.5 text-xs font-semibold transition shrink-0">
+                            <i class="fa-solid fa-folder-plus text-amber-500"></i>
+                            <span>Carpeta</span>
+                        </label>
+                        <input type="file" id="carpeta-input" webkitdirectory directory multiple class="hidden">
+
+                        <button type="submit" id="btn-subir" class="bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm shadow-blue-600/20 flex items-center justify-center gap-2 transition shrink-0">
+                            <i class="fa-solid fa-upload"></i> Subir
+                        </button>
+                    </form>
+
+                    <!-- Barra de Progreso + Botón Cancelar -->
+                    <div id="progress-wrapper" class="hidden mt-4">
+                        <div class="flex items-center justify-between text-xs font-semibold text-blue-600 dark:text-blue-400 mb-1.5 gap-2">
+                            <span id="progress-status" class="truncate">Clasificando y transfiriendo archivos...</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span id="progress-percent" class="font-mono">0%</span>
+                                <button type="button" onclick="cancelarSubida()" title="Cancelar subida en curso" class="px-2 py-0.5 rounded-md bg-red-100 hover:bg-red-200 dark:bg-red-950/70 dark:hover:bg-red-900 text-red-600 dark:text-red-400 text-[11px] font-bold inline-flex items-center gap-1 transition">
+                                    <i class="fa-solid fa-xmark"></i> Cancelar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+                            <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-150" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tarjeta QR de Acceso Móvil -->
+                <section class="p-5 rounded-2xl bg-gradient-to-b from-emerald-50/70 to-teal-50/40 dark:from-emerald-950/20 dark:to-slate-800/40 border border-emerald-200/70 dark:border-emerald-800/40 flex flex-col items-center justify-center text-center">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">
+                        <i class="fa-solid fa-mobile-screen-button mr-1"></i> Conectar Celular
+                    </span>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Escanea el QR conectado al mismo Wi-Fi</p>
+                    <div class="p-2.5 bg-white rounded-xl shadow-sm border border-emerald-100">
+                        <img src="/qr" alt="Código QR de acceso" class="w-28 h-28 rounded-md">
+                    </div>
+                </section>
+            </div>
+
+            <!-- Explorador Visual de Subcarpetas de 'archivos/' -->
+            <section>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-folder text-amber-500"></i> Carpetas en <code class="font-mono text-slate-700 dark:text-slate-200">/archivos</code>
+                    </h3>
+                    <button onclick="descargarZip()" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-zipper"></i>
+                        <span id="zip-label">Descargar todo (.ZIP)</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    <button onclick="seleccionarCarpeta('todas')" id="card-todas" class="folder-card p-3 rounded-xl border-2 border-blue-600 bg-blue-50/60 dark:bg-blue-950/30 text-left transition">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <i class="fa-solid fa-layer-group text-blue-600 dark:text-blue-400 text-base"></i>
+                            <span id="count-todas" class="text-xs font-mono font-bold text-blue-700 dark:text-blue-300">0</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-800 dark:text-white truncate">Todos</p>
+                        <p id="size-todas" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">0 B</p>
+                    </button>
+
+                    <button onclick="seleccionarCarpeta('Imagenes')" id="card-Imagenes" class="folder-card p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-blue-400 text-left transition">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <i class="fa-solid fa-images text-sky-500 text-base"></i>
+                            <span id="count-Imagenes" class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300">0</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-800 dark:text-white truncate">Imágenes</p>
+                        <p id="size-Imagenes" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">0 B</p>
+                    </button>
+
+                    <button onclick="seleccionarCarpeta('Documentos')" id="card-Documentos" class="folder-card p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-blue-400 text-left transition">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <i class="fa-solid fa-file-lines text-rose-500 text-base"></i>
+                            <span id="count-Documentos" class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300">0</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-800 dark:text-white truncate">Documentos</p>
+                        <p id="size-Documentos" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">0 B</p>
+                    </button>
+
+                    <button onclick="seleccionarCarpeta('Videos')" id="card-Videos" class="folder-card p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-blue-400 text-left transition">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <i class="fa-solid fa-film text-purple-500 text-base"></i>
+                            <span id="count-Videos" class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300">0</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-800 dark:text-white truncate">Videos</p>
+                        <p id="size-Videos" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">0 B</p>
+                    </button>
+
+                    <button onclick="seleccionarCarpeta('Audios')" id="card-Audios" class="folder-card p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-blue-400 text-left transition">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <i class="fa-solid fa-headphones text-emerald-500 text-base"></i>
+                            <span id="count-Audios" class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300">0</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-800 dark:text-white truncate">Audios</p>
+                        <p id="size-Audios" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">0 B</p>
+                    </button>
+
+                    <button onclick="seleccionarCarpeta('Otros')" id="card-Otros" class="folder-card p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-blue-400 text-left transition">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <i class="fa-solid fa-box-archive text-amber-500 text-base"></i>
+                            <span id="count-Otros" class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300">0</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-800 dark:text-white truncate">Otros</p>
+                        <p id="size-Otros" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">0 B</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Barra de Acción Masiva -->
+            <div id="batch-bar" class="hidden bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/70 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-xs font-semibold text-indigo-800 dark:text-indigo-200">
+                    <span id="batch-count" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-mono">0</span>
+                    <span>archivo(s) seleccionado(s)</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="abrirModalMoverLote()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i> Mover seleccionados
+                    </button>
+                    <button onclick="eliminarSeleccionados()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                        <i class="fa-regular fa-trash-can"></i> Eliminar seleccionados
+                    </button>
+                    <button onclick="limpiarSeleccionTabla()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 transition">
+                        Deseleccionar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Búsqueda y Ruta Actual -->
+            <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3">
+                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 bg-slate-100/80 dark:bg-slate-800/60 px-3.5 py-2 rounded-xl border border-slate-200/70 dark:border-slate-800">
+                    <i class="fa-solid fa-folder-open text-amber-500"></i>
+                    <span class="font-mono">archivos / <strong id="ruta-actual-label" class="text-slate-800 dark:text-slate-200">Todas las subcarpetas</strong></span>
+                </div>
+
+                <div class="flex items-center gap-2 flex-1 md:max-w-md">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="buscador" placeholder="Buscar archivo..." class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 outline-none transition">
+                    </div>
+                    <select id="ordenar" class="bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 outline-none cursor-pointer">
+                        <option value="fecha">Recientes</option>
+                        <option value="nombre">Nombre (A-Z)</option>
+                        <option value="tamano">Mayor tamaño</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tabla de Archivos -->
+            <div class="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                <th class="py-3 px-3 w-10 text-center">
+                                    <input type="checkbox" id="select-all" title="Seleccionar todos los visibles" class="w-4 h-4 rounded accent-blue-600 cursor-pointer">
+                                </th>
+                                <th class="py-3 px-2 w-11 text-center">Tipo</th>
+                                <th class="py-3 px-3">Nombre del archivo</th>
+                                <th class="py-3 px-3 w-28 hidden md:table-cell">Subcarpeta</th>
+                                <th class="py-3 px-3 w-24">Tamaño</th>
+                                <th class="py-3 px-3 w-36 hidden sm:table-cell">Fecha</th>
+                                <th class="py-3 px-4 w-64 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Pie de Página Limpio -->
+        <footer class="px-6 py-4 bg-slate-50/70 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex flex-wrap justify-between items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-4">
+                <span>Puerto local: <strong class="font-mono text-slate-700 dark:text-slate-300">8000</strong></span>
+                <span id="disk-footer-info" class="sm:hidden font-mono text-slate-600 dark:text-slate-300"></span>
+                <button onclick="cargar()" class="text-blue-600 dark:text-blue-400 hover:underline font-medium inline-flex items-center gap-1">
+                    <i class="fa-solid fa-rotate-right text-[11px]"></i> Actualizar lista
+                </button>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <a href="https://ko-fi.com/tu_usuario" target="_blank" rel="noopener noreferrer" title="Apoya el desarrollo de este proyecto" class="bg-pink-50 hover:bg-pink-100 dark:bg-pink-950/40 dark:hover:bg-pink-900/50 text-pink-600 dark:text-pink-400 border border-pink-200/70 dark:border-pink-800/50 px-3.5 py-1.5 rounded-lg font-medium inline-flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-heart"></i> Apoyar proyecto
+                </a>
+                <button onclick="apagarServidor()" class="bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 border border-red-200/70 dark:border-red-800/50 px-3.5 py-1.5 rounded-lg font-medium inline-flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-power-off"></i> Apagar Servidor
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal Vista Previa Universal (Adaptado a Móvil y Escritorio) -->
+    <div id="modal" class="fixed inset-0 bg-slate-950/80 hidden items-end sm:items-center justify-center z-50 sm:p-4 backdrop-blur-xs overscroll-contain">
+        <div class="bg-white dark:bg-slate-900 sm:rounded-2xl shadow-2xl w-full max-w-5xl h-[100dvh] sm:h-auto sm:max-h-[92vh] flex flex-col border-0 sm:border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <!-- Cabecera fija con botón X siempre accesible arriba a la derecha -->
+            <div class="px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 shrink-0 bg-white dark:bg-slate-900">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <h3 id="modal-titulo" class="font-bold text-sm sm:text-base truncate text-slate-900 dark:text-white">Vista previa</h3>
+                        <p id="modal-subtitulo" class="text-[11px] font-mono text-slate-400 truncate"></p>
+                    </div>
+                    <button onclick="cerrarModal()" title="Cerrar vista previa" class="w-9 h-9 rounded-xl bg-red-50 hover:bg-red-100 dark:bg-red-950/50 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0 transition">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Barra de acciones -->
+                <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                    <button id="modal-copiar-codigo" class="hidden bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                        <i class="fa-regular fa-copy"></i> Copiar código
+                    </button>
+                    <button id="modal-copiar-link" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-link"></i> Enlace
+                    </button>
+                    <button id="modal-ir-archivo" class="bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60 px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-folder-open"></i> Ir a archivos
+                    </button>
+                    <a id="modal-descargar" href="#" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-download"></i> Descargar
+                    </a>
+                </div>
+            </div>
+            <div id="modal-body" class="p-4 flex-1 overflow-y-auto overscroll-contain bg-slate-100 dark:bg-slate-950 flex items-center justify-center min-h-0"></div>
+        </div>
+    </div>
+
+    <!-- Modal Mover Archivo -->
+    <div id="modal-mover" class="fixed inset-0 bg-slate-950/70 hidden items-center justify-center z-50 p-4 backdrop-blur-xs">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 dark:border-slate-800 overflow-hidden p-5">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-folder-tree text-indigo-500"></i> Mover archivo(s)
+                </h3>
+                <button onclick="cerrarModalMover()" class="text-slate-400 hover:text-red-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                Selecciona la subcarpeta destino para <strong id="mover-nombre-archivo" class="text-slate-800 dark:text-slate-200 break-all"></strong>:
+            </p>
+            <div id="mover-opciones" class="grid grid-cols-1 gap-2"></div>
+        </div>
+    </div>
+
+    <script>
+        const MAX_FILE_SIZE = 10 * 1024 * 1024 * 1024; // 10 GB
+        let archivosGlobales = [];
+        let archivosVisibles = [];
+        let seleccionadosTabla = new Set();
+        let archivosParaSubir = [];
+        let xhrActivo = null;
+        let subidaCancelada = false;
+
+        let carpetaActual = 'todas';
+        let busquedaActual = '';
+        let ordenActual = 'fecha';
+        let urlServidor = window.location.origin;
+
+        const CARPETAS = ['Imagenes', 'Documentos', 'Videos', 'Audios', 'Otros'];
+
+        const EXT_CODIGO = new Set([
+            'py', 'js', 'ts', 'jsx', 'tsx', 'html', 'htm', 'css', 'scss', 'json', 'xml',
+            'java', 'c', 'cpp', 'h', 'hpp', 'cs', 'go', 'rs', 'php', 'rb', 'swift', 'kt',
+            'sql', 'sh', 'bash', 'ps1', 'bat', 'cmd', 'yaml', 'yml', 'toml', 'ini', 'env',
+            'md', 'txt', 'log', 'spec', 'gitignore', 'dockerfile', 'r', 'dart', 'lua', 'vue'
+        ]);
+
+        function obtenerExtension(nombre) {
+            const idx = nombre.lastIndexOf('.');
+            return idx !== -1 ? nombre.slice(idx + 1).toLowerCase() : '';
+        }
+
+        function notificar(mensaje, tipo = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const estilos = tipo === 'error'
+                ? 'bg-red-600 text-white'
+                : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700';
+            toast.className = `${estilos} px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 pointer-events-auto transition-all`;
+            toast.innerHTML = `<i class="fa-solid ${tipo === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400'}"></i><span>${mensaje}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        async function inicializarInfo() {
+            try {
+                const res = await fetch('/ip');
+                const ip = await res.json();
+                urlServidor = `http://${ip}:8000`;
+                document.getElementById('ip-display').textContent = urlServidor;
+            } catch (e) {
+                document.getElementById('ip-display').textContent = window.location.origin;
+            }
+        }
+
+        async function actualizarAlmacenamiento() {
+            try {
+                const res = await fetch('/storage');
+                const data = await res.json();
+                const libreTxt = formatearBytes(data.libre) + ' libre';
+                const totalTxt = formatearBytes(data.total);
+                document.getElementById('disk-free-label').textContent = libreTxt;
+                document.getElementById('disk-pct-label').textContent = `${data.porcentajeUsado}%`;
+                document.getElementById('disk-footer-info').textContent = `${libreTxt} / ${totalTxt}`;
+
+                const bar = document.getElementById('disk-bar');
+                bar.style.width = `${data.porcentajeUsado}%`;
+                bar.className = 'h-1.5 rounded-full transition-all duration-300 ' + (
+                    data.porcentajeUsado > 90 ? 'bg-red-500' :
+                    data.porcentajeUsado > 75 ? 'bg-amber-500' : 'bg-emerald-500'
+                );
+            } catch (e) {}
+        }
+
+        function copiarUrlServidor() {
+            navigator.clipboard.writeText(urlServidor);
+            notificar('Enlace del servidor copiado');
+        }
+
+        function copiarEnlaceArchivo(categoria, nombre) {
+            const enlace = `${urlServidor}/download/${encodeURIComponent(categoria)}/${encodeURIComponent(nombre)}`;
+            navigator.clipboard.writeText(enlace);
+            notificar(`Enlace directo de "${nombre}" copiado`);
+        }
+
+        function formatearBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function cargar() {
+            try {
+                const res = await fetch('/files');
+                archivosGlobales = await res.json();
+                const clavesValidas = new Set(archivosGlobales.map(a => `${a.categoria}::${a.nombre}`));
+                for (const key of seleccionadosTabla) {
+                    if (!clavesValidas.has(key)) seleccionadosTabla.delete(key);
+                }
+                actualizarTarjetasCarpetas();
+                aplicarFiltros();
+                actualizarAlmacenamiento();
+            } catch (e) {
+                notificar('Error al cargar los archivos', 'error');
+            }
+        }
+
+        function actualizarTarjetasCarpetas() {
+            const totalCount = archivosGlobales.length;
+            const totalSize = archivosGlobales.reduce((acc, a) => acc + a.tamano, 0);
+            document.getElementById('count-todas').textContent = totalCount;
+            document.getElementById('size-todas').textContent = formatearBytes(totalSize);
+
+            CARPETAS.forEach(cat => {
+                const filtrados = archivosGlobales.filter(a => a.categoria === cat);
+                const peso = filtrados.reduce((acc, a) => acc + a.tamano, 0);
+                document.getElementById(`count-${cat}`).textContent = filtrados.length;
+                document.getElementById(`size-${cat}`).textContent = formatearBytes(peso);
+            });
+        }
+
+        function seleccionarCarpeta(cat) {
+            carpetaActual = cat;
+            document.querySelectorAll('.folder-card').forEach(card => {
+                card.className = 'folder-card p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/40 hover:border-blue-400 text-left transition';
+            });
+            const activa = document.getElementById(`card-${cat}`);
+            if (activa) {
+                activa.className = 'folder-card p-3 rounded-xl border-2 border-blue-600 bg-blue-50/60 dark:bg-blue-950/30 text-left transition';
+            }
+
+            document.getElementById('ruta-actual-label').textContent = cat === 'todas' ? 'Todas las subcarpetas' : cat;
+            document.getElementById('zip-label').textContent = cat === 'todas' ? 'Descargar todo (.ZIP)' : `Descargar ${cat} (.ZIP)`;
+            aplicarFiltros();
+        }
+
+        function descargarZip() {
+            const url = carpetaActual === 'todas' ? '/download-zip' : `/download-zip?categoria=${encodeURIComponent(carpetaActual)}`;
+            window.location.href = url;
+        }
+
+        async function abrirCarpetaLocal(categoria = null, nombre = null) {
+            try {
+                const res = await fetch('/open-folder', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ categoria, nombre })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    notificar(nombre ? `Ubicando "${nombre}" en el explorador` : 'Carpeta abierta en el explorador');
+                } else {
+                    notificar(data.detail || 'No se pudo abrir la carpeta', 'error');
+                }
+            } catch (e) {
+                notificar('Error al abrir la ubicación local', 'error');
+            }
+        }
+
+        document.getElementById('buscador').addEventListener('input', e => { busquedaActual = e.target.value; aplicarFiltros(); });
+        document.getElementById('ordenar').addEventListener('change', e => { ordenActual = e.target.value; aplicarFiltros(); });
+
+        function aplicarFiltros() {
+            let listaFiltrada = archivosGlobales.filter(a => {
+                const coincideNombre = a.nombre.toLowerCase().includes(busquedaActual.toLowerCase());
+                const coincideCarpeta = carpetaActual === 'todas' || a.categoria === carpetaActual;
+                return coincideNombre && coincideCarpeta;
+            });
+
+            if (ordenActual === 'nombre') listaFiltrada.sort((a, b) => a.nombre.localeCompare(b.nombre));
+            else if (ordenActual === 'tamano') listaFiltrada.sort((a, b) => b.tamano - a.tamano);
+            else listaFiltrada.sort((a, b) => b.modificado - a.modificado);
+
+            archivosVisibles = listaFiltrada;
+            renderizarTabla(listaFiltrada);
+            actualizarBarraSeleccion();
+        }
+
+        document.getElementById('select-all').addEventListener('change', e => {
+            if (e.target.checked) {
+                archivosVisibles.forEach(a => seleccionadosTabla.add(`${a.categoria}::${a.nombre}`));
+            } else {
+                archivosVisibles.forEach(a => seleccionadosTabla.delete(`${a.categoria}::${a.nombre}`));
+            }
+            renderizarTabla(archivosVisibles);
+            actualizarBarraSeleccion();
+        });
+
+        function toggleSeleccionFila(categoria, nombre, marcado) {
+            const clave = `${categoria}::${nombre}`;
+            if (marcado) seleccionadosTabla.add(clave);
+            else seleccionadosTabla.delete(clave);
+            actualizarBarraSeleccion();
+        }
+
+        function limpiarSeleccionTabla() {
+            seleccionadosTabla.clear();
+            document.getElementById('select-all').checked = false;
+            renderizarTabla(archivosVisibles);
+            actualizarBarraSeleccion();
+        }
+
+        function actualizarBarraSeleccion() {
+            const barra = document.getElementById('batch-bar');
+            const count = seleccionadosTabla.size;
+            document.getElementById('batch-count').textContent = count;
+
+            if (count > 0) barra.classList.remove('hidden');
+            else barra.classList.add('hidden');
+
+            const selectAll = document.getElementById('select-all');
+            if (archivosVisibles.length > 0) {
+                const todosVisiblesMarcados = archivosVisibles.every(a => seleccionadosTabla.has(`${a.categoria}::${a.nombre}`));
+                selectAll.checked = todosVisiblesMarcados;
+            } else {
+                selectAll.checked = false;
+            }
+        }
+
+        function obtenerListaSeleccionados() {
+            return Array.from(seleccionadosTabla).map(clave => {
+                const idx = clave.indexOf('::');
+                return { categoria: clave.slice(0, idx), nombre: clave.slice(idx + 2) };
+            });
+        }
+
+        async function eliminarSeleccionados() {
+            const lista = obtenerListaSeleccionados();
+            if (lista.length === 0) return;
+            if (!confirm(`¿Seguro que deseas eliminar ${lista.length} archivo(s) seleccionado(s)?`)) return;
+
+            try {
+                const res = await fetch('/batch-delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ archivos: lista })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    seleccionadosTabla.clear();
+                    notificar(data.mensaje || 'Archivos eliminados');
+                    cargar();
+                } else {
+                    notificar(data.detail || 'Error al eliminar en lote', 'error');
+                }
+            } catch (e) {
+                notificar('Error de red al eliminar', 'error');
+            }
+        }
+
+        function getIcono(categoria, nombre = '') {
+            const ext = obtenerExtension(nombre);
+            if (['xlsx', 'xls', 'csv', 'ods'].includes(ext)) {
+                return '<span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center"><i class="fa-regular fa-file-excel"></i></span>';
+            }
+            if (['docx', 'doc', 'odt'].includes(ext)) {
+                return '<span class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 inline-flex items-center justify-center"><i class="fa-regular fa-file-word"></i></span>';
+            }
+            if (['pptx', 'ppt', 'odp'].includes(ext)) {
+                return '<span class="w-8 h-8 rounded-lg bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 inline-flex items-center justify-center"><i class="fa-regular fa-file-powerpoint"></i></span>';
+            }
+            if (EXT_CODIGO.has(ext) && ext !== 'txt' && ext !== 'md') {
+                return '<span class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 inline-flex items-center justify-center"><i class="fa-solid fa-code"></i></span>';
+            }
+
+            const mapa = {
+                'Imagenes': '<span class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 inline-flex items-center justify-center"><i class="fa-regular fa-image"></i></span>',
+                'Documentos': '<span class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 inline-flex items-center justify-center"><i class="fa-regular fa-file-lines"></i></span>',
+                'Videos': '<span class="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 inline-flex items-center justify-center"><i class="fa-solid fa-film"></i></span>',
+                'Audios': '<span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center"><i class="fa-solid fa-music"></i></span>',
+                'Otros': '<span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 inline-flex items-center justify-center"><i class="fa-regular fa-file-zipper"></i></span>'
+            };
+            return mapa[categoria] || mapa['Otros'];
+        }
+
+        function renderizarTabla(archivos) {
+            const tbody = document.getElementById('lista');
+            tbody.innerHTML = '';
+
+            if (archivos.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-14 text-center">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                                <i class="fa-regular fa-folder-open text-xl"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">Esta carpeta está vacía</p>
+                            <p class="text-xs text-slate-400 mt-1">Sube archivos o carpetas completas (hasta 10 GB) y se clasificarán aquí</p>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            archivos.forEach(a => {
+                const clave = `${a.categoria}::${a.nombre}`;
+                const estaMarcado = seleccionadosTabla.has(clave);
+
+                const tr = document.createElement('tr');
+                tr.className = (estaMarcado ? 'bg-indigo-50/40 dark:bg-indigo-950/20 ' : '') + 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors';
+
+                const fechaStr = new Date(a.modificado * 1000).toLocaleString('es-CO', {
+                    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+                });
+
+                const tdCheck = document.createElement('td');
+                tdCheck.className = 'py-3 px-3 text-center';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = estaMarcado;
+                checkbox.className = 'w-4 h-4 rounded accent-blue-600 cursor-pointer';
+                checkbox.onchange = e => {
+                    toggleSeleccionFila(a.categoria, a.nombre, e.target.checked);
+                    tr.className = (e.target.checked ? 'bg-indigo-50/40 dark:bg-indigo-950/20 ' : '') + 'hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors';
+                };
+                tdCheck.appendChild(checkbox);
+
+                const tdIcon = document.createElement('td');
+                tdIcon.className = 'py-3 px-2 text-center';
+                tdIcon.innerHTML = getIcono(a.categoria, a.nombre);
+
+                const tdName = document.createElement('td');
+                tdName.className = 'py-3 px-3 font-medium text-slate-800 dark:text-slate-200 max-w-[200px] sm:max-w-xs truncate cursor-pointer hover:text-blue-600 dark:hover:text-blue-400';
+                tdName.title = a.nombre;
+                tdName.textContent = a.nombre;
+                tdName.onclick = () => abrirVistaPrevia(a.categoria, a.nombre, a.mime);
+
+                const tdCat = document.createElement('td');
+                tdCat.className = 'py-3 px-3 hidden md:table-cell';
+                tdCat.innerHTML = `<button onclick="seleccionarCarpeta('${a.categoria}')" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">${a.categoria}</button>`;
+
+                const tdSize = document.createElement('td');
+                tdSize.className = 'py-3 px-3 font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap';
+                tdSize.textContent = formatearBytes(a.tamano);
+
+                const tdDate = document.createElement('td');
+                tdDate.className = 'py-3 px-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap hidden sm:table-cell';
+                tdDate.textContent = fechaStr;
+
+                const tdActions = document.createElement('td');
+                tdActions.className = 'py-3 px-4 text-right whitespace-nowrap';
+                tdActions.innerHTML = `
+                    <div class="inline-flex items-center gap-1">
+                        <button class="btn-link w-8 h-8 rounded-lg bg-slate-100 hover:bg-cyan-100 dark:bg-slate-800 dark:hover:bg-cyan-950/60 text-slate-600 hover:text-cyan-600 dark:text-slate-300 dark:hover:text-cyan-400 inline-flex items-center justify-center transition" title="Copiar enlace directo"><i class="fa-solid fa-link text-xs"></i></button>
+                        <button class="btn-locate w-8 h-8 rounded-lg bg-slate-100 hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-amber-950/60 text-slate-600 hover:text-amber-600 dark:text-slate-300 dark:hover:text-amber-400 inline-flex items-center justify-center transition" title="Ir a archivos"><i class="fa-solid fa-folder-open text-xs"></i></button>
+                        <button class="btn-move w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 inline-flex items-center justify-center transition" title="Mover de carpeta"><i class="fa-solid fa-arrow-right-arrow-left text-xs"></i></button>
+                        <button class="btn-preview w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/60 text-blue-600 dark:text-blue-400 inline-flex items-center justify-center transition" title="Vista previa"><i class="fa-regular fa-eye text-xs"></i></button>
+                        <a href="/download/${encodeURIComponent(a.categoria)}/${encodeURIComponent(a.nombre)}" class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center transition" title="Descargar"><i class="fa-solid fa-download text-xs"></i></a>
+                        <button class="btn-rename w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-600 dark:text-amber-400 inline-flex items-center justify-center transition" title="Renombrar"><i class="fa-regular fa-pen-to-square text-xs"></i></button>
+                        <button class="btn-delete w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 dark:bg-red-950/50 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 inline-flex items-center justify-center transition" title="Eliminar"><i class="fa-regular fa-trash-can text-xs"></i></button>
+                    </div>
+                `;
+
+                tdActions.querySelector('.btn-link').onclick = () => copiarEnlaceArchivo(a.categoria, a.nombre);
+                tdActions.querySelector('.btn-locate').onclick = () => abrirCarpetaLocal(a.categoria, a.nombre);
+                tdActions.querySelector('.btn-move').onclick = () => abrirModalMover(a.categoria, a.nombre);
+                tdActions.querySelector('.btn-preview').onclick = () => abrirVistaPrevia(a.categoria, a.nombre, a.mime);
+                tdActions.querySelector('.btn-rename').onclick = () => renombrarArchivo(a.categoria, a.nombre);
+                tdActions.querySelector('.btn-delete').onclick = () => eliminarArchivo(a.categoria, a.nombre);
+
+                tr.append(tdCheck, tdIcon, tdName, tdCat, tdSize, tdDate, tdActions);
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- MOVER ARCHIVOS ---
+        function abrirModalMover(origenCategoria, nombre) {
+            document.getElementById('mover-nombre-archivo').textContent = nombre;
+            const contenedor = document.getElementById('mover-opciones');
+            contenedor.innerHTML = '';
+
+            CARPETAS.forEach(destino => {
+                const esActual = destino === origenCategoria;
+                const btn = document.createElement('button');
+                btn.disabled = esActual;
+                btn.className = esActual
+                    ? 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/50 text-slate-400 text-xs font-semibold flex items-center justify-between cursor-not-allowed'
+                    : 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-between transition';
+
+                btn.innerHTML = `
+                    <span>${destino}</span>
+                    <span class="text-[11px] font-mono ${esActual ? 'text-slate-400' : 'text-indigo-500'}">${esActual ? 'Actual' : 'Mover aquí →'}</span>
+                `;
+                if (!esActual) btn.onclick = () => ejecutarMover(origenCategoria, destino, nombre);
+                contenedor.appendChild(btn);
+            });
+
+            const modal = document.getElementById('modal-mover');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function abrirModalMoverLote() {
+            const lista = obtenerListaSeleccionados();
+            if (lista.length === 0) return;
+
+            document.getElementById('mover-nombre-archivo').textContent = `${lista.length} archivo(s) seleccionado(s)`;
+            const contenedor = document.getElementById('mover-opciones');
+            contenedor.innerHTML = '';
+
+            CARPETAS.forEach(destino => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-between transition';
+                btn.innerHTML = `<span>${destino}</span><span class="text-[11px] font-mono text-indigo-500">Mover aquí →</span>`;
+                btn.onclick = () => ejecutarMoverLote(destino, lista);
+                contenedor.appendChild(btn);
+            });
+
+            const modal = document.getElementById('modal-mover');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function cerrarModalMover() {
+            const modal = document.getElementById('modal-mover');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('modal-mover').addEventListener('click', e => {
+            if (e.target.id === 'modal-mover') cerrarModalMover();
+        });
+
+        async function ejecutarMover(origenCategoria, destinoCategoria, nombre) {
+            cerrarModalMover();
+            try {
+                const res = await fetch('/move', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ origenCategoria, destinoCategoria, nombre })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    notificar(`Archivo movido a ${destinoCategoria}`);
+                    cargar();
+                } else {
+                    notificar(data.detail || 'No se pudo mover el archivo', 'error');
+                }
+            } catch (e) {
+                notificar('Error de red al mover', 'error');
+            }
+        }
+
+        async function ejecutarMoverLote(destinoCategoria, lista) {
+            cerrarModalMover();
+            try {
+                const res = await fetch('/batch-move', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ destinoCategoria, archivos: lista })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    seleccionadosTabla.clear();
+                    notificar(data.mensaje || `Archivos movidos a ${destinoCategoria}`);
+                    cargar();
+                } else {
+                    notificar(data.detail || 'Error al mover en lote', 'error');
+                }
+            } catch (e) {
+                notificar('Error de red al mover', 'error');
+            }
+        }
+
+        // --- SELECCIÓN Y SUBIDA ---
+        function actualizarEtiquetaSeleccion(files, esCarpeta = false) {
+            archivosParaSubir = Array.from(files);
+            const label = document.getElementById('file-label');
+            if (archivosParaSubir.length === 0) {
+                label.textContent = 'Ningún archivo seleccionado...';
+                return;
+            }
+            const total = archivosParaSubir.reduce((s, f) => s + f.size, 0);
+            if (esCarpeta) {
+                const rutaRelativa = archivosParaSubir[0].webkitRelativePath || '';
+                const nombreCarpeta = rutaRelativa.split('/')[0] || 'Carpeta';
+                label.textContent = `📁 ${nombreCarpeta} (${archivosParaSubir.length} archivos · ${formatearBytes(total)})`;
+            } else if (archivosParaSubir.length === 1) {
+                label.textContent = `${archivosParaSubir[0].name} (${formatearBytes(total)})`;
+            } else {
+                label.textContent = `${archivosParaSubir.length} archivos (${formatearBytes(total)})`;
+            }
+        }
+
+        document.getElementById('archivo').addEventListener('change', e => actualizarEtiquetaSeleccion(e.target.files, false));
+        document.getElementById('carpeta-input').addEventListener('change', e => actualizarEtiquetaSeleccion(e.target.files, true));
+
+        async function extraerArchivosDeDrop(dataTransferItems) {
+            const recolectados = [];
+            async function leerEntrada(entry) {
+                if (entry.isFile) {
+                    await new Promise(resolve => {
+                        entry.file(file => {
+                            if (file.size > 0) recolectados.push(file);
+                            resolve();
+                        }, () => resolve());
+                    });
+                } else if (entry.isDirectory) {
+                    const reader = entry.createReader();
+                    const leerLote = () => new Promise(resolve => {
+                        reader.readEntries(async entries => {
+                            if (!entries.length) return resolve();
+                            for (const subEntry of entries) await leerEntrada(subEntry);
+                            await leerLote();
+                            resolve();
+                        }, () => resolve());
+                    });
+                    await leerLote();
+                }
+            }
+
+            const entries = [];
+            for (const item of dataTransferItems) {
+                const entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
+                if (entry) entries.push(entry);
+            }
+            for (const entry of entries) await leerEntrada(entry);
+            return recolectados;
+        }
+
+        function cancelarSubida() {
+            subidaCancelada = true;
+            if (xhrActivo) {
+                xhrActivo.abort();
+                xhrActivo = null;
+            }
+        }
+
+        async function subirArchivos(filesList) {
+            const files = Array.from(filesList || []).filter(f => f.size > 0);
+            if (files.length === 0) {
+                notificar('Selecciona al menos un archivo o carpeta con contenido', 'error');
+                return;
+            }
+
+            for (const file of files) {
+                if (file.size > MAX_FILE_SIZE) {
+                    notificar(`"${file.name}" supera el límite de 10 GB`, 'error');
+                    return;
+                }
+            }
+
+            const wrapper = document.getElementById('progress-wrapper');
+            const status = document.getElementById('progress-status');
+            const bar = document.getElementById('progress-bar');
+            const percent = document.getElementById('progress-percent');
+            const btn = document.getElementById('btn-subir');
+
+            wrapper.classList.remove('hidden');
+            btn.disabled = true;
+            subidaCancelada = false;
+
+            let subidosOk = 0;
+
+            for (let i = 0; i < files.length; i++) {
+                if (subidaCancelada) break;
+                const file = files[i];
+                try {
+                    await new Promise((resolve, reject) => {
+                        const xhr = new XMLHttpRequest();
+                        xhrActivo = xhr;
+                        xhr.open('POST', '/upload', true);
+                        xhr.timeout = 0;
+                        xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
+                        xhr.setRequestHeader('X-File-Type', file.type || 'application/octet-stream');
+
+                        xhr.upload.onprogress = e => {
+                            if (e.lengthComputable) {
+                                const pct = Math.round((e.loaded / e.total) * 100);
+                                bar.style.width = pct + '%';
+                                percent.textContent = pct + '%';
+                                status.textContent = `[${i + 1}/${files.length}] ${file.name} (${formatearBytes(e.loaded)} / ${formatearBytes(e.total)})`;
+                            }
+                        };
+
+                        xhr.onload = () => {
+                            xhrActivo = null;
+                            if (xhr.status === 200) {
+                                subidosOk++;
+                                resolve();
+                            } else {
+                                let msg = 'Error en el servidor';
+                                try { msg = JSON.parse(xhr.responseText).detail || msg; } catch (_) {}
+                                reject(new Error(msg));
+                            }
+                        };
+
+                        xhr.onabort = () => { xhrActivo = null; reject(new Error('ABORTED')); };
+                        xhr.onerror = () => { xhrActivo = null; reject(new Error('Se perdió la conexión Wi-Fi durante la subida')); };
+                        xhr.send(file);
+                    });
+                } catch (err) {
+                    if (err.message === 'ABORTED') {
+                        notificar('Subida cancelada por el usuario', 'error');
+                        break;
+                    }
+                    notificar(`Error con "${file.name}": ${err.message}`, 'error');
+                }
+            }
+
+            btn.disabled = false;
+            xhrActivo = null;
+            setTimeout(() => { wrapper.classList.add('hidden'); bar.style.width = '0%'; }, 600);
+            document.getElementById('archivo').value = '';
+            document.getElementById('carpeta-input').value = '';
+            archivosParaSubir = [];
+            document.getElementById('file-label').textContent = 'Ningún archivo seleccionado...';
+
+            if (subidosOk > 0) notificar(`${subidosOk} archivo(s) guardado(s) correctamente`);
+            cargar();
+        }
+
+        document.getElementById('form').onsubmit = e => {
+            e.preventDefault();
+            subirArchivos(archivosParaSubir);
+        };
+
+        const dropZone = document.getElementById('drop-zone');
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('drop-active'); });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+            dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove('drop-active'); });
+        });
+        dropZone.addEventListener('drop', async e => {
+            if (e.dataTransfer.items && e.dataTransfer.items.length) {
+                const archivosExtraidos = await extraerArchivosDeDrop(e.dataTransfer.items);
+                if (archivosExtraidos.length) {
+                    subirArchivos(archivosExtraidos);
+                    return;
+                }
+            }
+            if (e.dataTransfer.files.length) subirArchivos(e.dataTransfer.files);
+        });
+
+        async function renombrarArchivo(categoria, oldName) {
+            const newName = prompt('Nuevo nombre para el archivo:', oldName);
+            if (!newName || newName.trim() === '' || newName === oldName) return;
+
+            const res = await fetch('/rename', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ categoria, oldName, newName: newName.trim() })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                notificar('Nombre actualizado');
+                cargar();
+            } else {
+                notificar(data.detail || 'No se pudo renombrar', 'error');
+            }
+        }
+
+        async function eliminarArchivo(categoria, nombre) {
+            if (!confirm(`¿Seguro que deseas eliminar "${nombre}"?`)) return;
+            const res = await fetch(`/files/${encodeURIComponent(categoria)}/${encodeURIComponent(nombre)}`, { method: 'DELETE' });
+            if (res.ok) {
+                notificar('Archivo eliminado');
+                cargar();
+            } else {
+                notificar('Error al eliminar', 'error');
+            }
+        }
+
+        // --- VISTA PREVIA UNIVERSAL (Multimedia, PDF, Word, Excel, PowerPoint, Código) ---
+        async function abrirVistaPrevia(categoria, nombre, mime) {
+            const url = `/preview/${encodeURIComponent(categoria)}/${encodeURIComponent(nombre)}`;
+            const ext = obtenerExtension(nombre);
+            const body = document.getElementById('modal-body');
+            const btnCopiarCodigo = document.getElementById('modal-copiar-codigo');
+
+            document.getElementById('modal-titulo').textContent = nombre;
+            document.getElementById('modal-subtitulo').textContent = `archivos/${categoria}/${nombre}`;
+            document.getElementById('modal-descargar').href = `/download/${encodeURIComponent(categoria)}/${encodeURIComponent(nombre)}`;
+            document.getElementById('modal-copiar-link').onclick = () => copiarEnlaceArchivo(categoria, nombre);
+            document.getElementById('modal-ir-archivo').onclick = () => abrirCarpetaLocal(categoria, nombre);
+            btnCopiarCodigo.classList.add('hidden');
+
+            const modal = document.getElementById('modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+
+            if (!window.history.state || !window.history.state.modalAbierto) {
+                window.history.pushState({ modalAbierto: true }, '');
+            }
+
+            body.classList.remove('items-start');
+            body.classList.add('items-center');
+            body.scrollTop = 0;
+            body.innerHTML = `<div class="text-center text-slate-400 text-xs"><i class="fa-solid fa-spinner fa-spin text-2xl mb-2 text-blue-500"></i><p>Cargando vista previa...</p></div>`;
+
+            // 1. Imágenes
+            if (mime.startsWith('image/')) {
+                body.innerHTML = `<img src="${url}" class="max-h-full rounded-lg shadow-sm object-contain">`;
+                return;
+            }
+
+            // 2. Videos
+            if (mime.startsWith('video/')) {
+                body.innerHTML = `<video src="${url}" controls autoplay class="w-full max-h-full rounded-lg bg-black"></video>`;
+                return;
+            }
+
+            // 3. Audios
+            if (mime.startsWith('audio/')) {
+                body.innerHTML = `<div class="p-8 text-center w-full max-w-md"><i class="fa-solid fa-music text-4xl text-blue-500 mb-4"></i><audio src="${url}" controls autoplay class="w-full"></audio></div>`;
+                return;
+            }
+
+            // 4. PDF nativo
+            if (mime === 'application/pdf' || ext === 'pdf') {
+                body.innerHTML = `<iframe src="${url}" class="w-full h-full min-h-[65vh] border-0 rounded-lg bg-white"></iframe>`;
+                return;
+            }
+
+            // 5. Microsoft Excel y CSV (.xlsx, .xls, .csv, .ods)
+            if (['xlsx', 'xls', 'csv', 'ods'].includes(ext)) {
+                try {
+                    const resp = await fetch(url);
+                    const buffer = await resp.arrayBuffer();
+                    const workbook = XLSX.read(buffer, { type: 'array' });
+
+                    const contenedor = document.createElement('div');
+                    contenedor.className = 'w-full h-full min-h-[65vh] flex flex-col bg-white text-slate-800 rounded-xl overflow-hidden border border-slate-200';
+
+                    const tabsBar = document.createElement('div');
+                    tabsBar.className = 'flex items-center gap-1.5 px-3 py-2 bg-slate-100 border-b border-slate-200 overflow-x-auto shrink-0';
+
+                    const sheetContainer = document.createElement('div');
+                    sheetContainer.className = 'flex-1 overflow-auto overscroll-contain p-3 excel-preview';
+
+                    const mostrarHoja = (nombreHoja) => {
+                        const hoja = workbook.Sheets[nombreHoja];
+                        sheetContainer.innerHTML = XLSX.utils.sheet_to_html(hoja);
+                        tabsBar.querySelectorAll('button').forEach(b => {
+                            b.className = b.dataset.sheet === nombreHoja
+                                ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shrink-0'
+                                : 'px-3 py-1 rounded-lg text-xs font-medium bg-white hover:bg-slate-200 text-slate-600 shrink-0';
+                        });
+                    };
+
+                    workbook.SheetNames.forEach(sheetName => {
+                        const btn = document.createElement('button');
+                        btn.dataset.sheet = sheetName;
+                        btn.textContent = sheetName;
+                        btn.onclick = () => mostrarHoja(sheetName);
+                        tabsBar.appendChild(btn);
+                    });
+
+                    contenedor.append(tabsBar, sheetContainer);
+                    body.innerHTML = '';
+                    body.appendChild(contenedor);
+                    if (workbook.SheetNames.length > 0) mostrarHoja(workbook.SheetNames[0]);
+                } catch (e) {
+                    body.innerHTML = `<p class="text-xs text-red-500">No se pudo leer la hoja de cálculo. Usa el botón Descargar.</p>`;
+                }
+                return;
+            }
+
+            // 6. Microsoft Word (.docx)
+            if (ext === 'docx') {
+                try {
+                    const resp = await fetch(url);
+                    const buffer = await resp.arrayBuffer();
+                    const result = await mammoth.convertToHtml({ arrayBuffer: buffer });
+                    body.classList.replace('items-center', 'items-start');
+                    body.innerHTML = `
+                        <div class="w-full bg-white text-slate-800 p-5 sm:p-10 rounded-xl shadow-sm word-preview max-w-3xl mx-auto">
+                            ${result.value || '<p class="text-slate-400 italic">El documento está vacío.</p>'}
+                        </div>`;
+                } catch (e) {
+                    body.innerHTML = `<p class="text-xs text-red-500">No se pudo renderizar el documento Word. Usa el botón Descargar.</p>`;
+                }
+                return;
+            }
+
+            // 7. Microsoft PowerPoint (.pptx) - Lector ligero de diapositivas en navegador
+            if (ext === 'pptx') {
+                try {
+                    const resp = await fetch(url);
+                    const buffer = await resp.arrayBuffer();
+                    const zip = await JSZip.loadAsync(buffer);
+
+                    const slideFiles = Object.keys(zip.files)
+                        .filter(name => /^ppt\/slides\/slide\d+\.xml$/.test(name))
+                        .sort((a, b) => {
+                            const numA = parseInt(a.match(/\d+/)[0], 10);
+                            const numB = parseInt(b.match(/\d+/)[0], 10);
+                            return numA - numB;
+                        });
+
+                    if (slideFiles.length === 0) {
+                        throw new Error('Sin diapositivas');
+                    }
+
+                    const parser = new DOMParser();
+                    const contenedor = document.createElement('div');
+                    contenedor.className = 'w-full space-y-4 p-1 sm:p-2 max-w-3xl mx-auto';
+
+                    for (let i = 0; i < slideFiles.length; i++) {
+                        const xmlText = await zip.files[slideFiles[i]].async('text');
+                        const xmlDoc = parser.parseFromString(xmlText, 'application/xml');
+                        const parrafos = Array.from(xmlDoc.getElementsByTagName('a:p')).map(p => {
+                            return Array.from(p.getElementsByTagName('a:t')).map(t => t.textContent).join('');
+                        }).filter(line => line.trim() !== '');
+
+                        const card = document.createElement('div');
+                        card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm';
+                        card.innerHTML = `
+                            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2 mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+                                    <i class="fa-regular fa-file-powerpoint mr-1"></i> Diapositiva ${i + 1} de ${slideFiles.length}
+                                </span>
+                            </div>
+                            <div class="space-y-1.5 text-sm text-slate-700 dark:text-slate-200">
+                                ${parrafos.length
+                                    ? parrafos.map((linea, idx) => `<p class="${idx === 0 ? 'font-bold text-base text-slate-900 dark:text-white' : ''}">${linea.replace(/</g, '&lt;')}</p>`).join('')
+                                    : '<p class="text-xs text-slate-400 italic">(Diapositiva sin texto o solo con imágenes)</p>'}
+                            </div>
+                        `;
+                        contenedor.appendChild(card);
+                    }
+
+                    body.classList.replace('items-center', 'items-start');
+                    body.innerHTML = '';
+                    body.appendChild(contenedor);
+                } catch (e) {
+                    body.innerHTML = `<p class="text-xs text-red-500">No se pudo leer la presentación PowerPoint. Usa el botón Descargar.</p>`;
+                }
+                return;
+            }
+
+            // 8. Archivos de Código Fuente y Texto Plano
+            if (EXT_CODIGO.has(ext) || mime.startsWith('text/') || mime === 'application/json') {
+                try {
+                    const resp = await fetch(`/preview-text/${encodeURIComponent(categoria)}/${encodeURIComponent(nombre)}`);
+                    const data = await resp.json();
+
+                    btnCopiarCodigo.classList.remove('hidden');
+                    btnCopiarCodigo.onclick = () => {
+                        navigator.clipboard.writeText(data.contenido);
+                        notificar('Código copiado al portapapeles');
+                    };
+
+                    const pre = document.createElement('pre');
+                    pre.className = 'w-full h-full min-h-[65vh] overflow-auto overscroll-contain rounded-xl bg-[#282c34] text-slate-100 p-4 text-xs sm:text-sm font-mono leading-relaxed m-0';
+
+                    const code = document.createElement('code');
+                    if (ext && hljs.getLanguage(ext)) {
+                        code.className = `language-${ext}`;
+                    }
+                    code.textContent = data.contenido;
+                    pre.appendChild(code);
+
+                    body.innerHTML = '';
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'w-full h-full flex flex-col gap-2';
+                    if (data.truncado) {
+                        const aviso = document.createElement('div');
+                        aviso.className = 'text-xs bg-amber-100 text-amber-800 px-3 py-1.5 rounded-lg font-medium shrink-0';
+                        aviso.textContent = 'Vista previa limitada a los primeros 2 MB del archivo. Descárgalo para verlo completo.';
+                        wrapper.appendChild(aviso);
+                    }
+                    wrapper.appendChild(pre);
+                    body.appendChild(wrapper);
+
+                    if (window.hljs) hljs.highlightElement(code);
+                } catch (e) {
+                    body.innerHTML = `<p class="text-xs text-red-500">No se pudo leer el contenido del archivo.</p>`;
+                }
+                return;
+            }
+
+            // 9. Respaldo para otros formatos (.doc/.ppt antiguos o binarios)
+            body.innerHTML = `
+                <div class="text-center p-8 max-w-md">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-500 flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-regular fa-file text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-slate-800 dark:text-slate-200 mb-1">Vista previa no disponible para .${ext || 'archivo'}</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Puedes descargarlo directamente con su calidad original usando el botón superior.</p>
+                </div>`;
+        }
+
+        function cerrarModal(desdeHistorial = false) {
+            const modal = document.getElementById('modal');
+            if (modal.classList.contains('hidden')) return;
+
+            const body = document.getElementById('modal-body');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            body.classList.remove('items-start');
+            body.classList.add('items-center');
+            body.innerHTML = '';
+            document.body.style.overflow = '';
+
+            if (!desdeHistorial && window.history.state && window.history.state.modalAbierto) {
+                window.history.back();
+            }
+        }
+
+        window.addEventListener('popstate', () => {
+            cerrarModal(true);
+        });
+
+        document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') cerrarModal(); });
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+        }
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            themeIcon.classList.toggle('fa-moon', !isDark);
+            themeIcon.classList.toggle('fa-sun', isDark);
+        });
+
+        async function apagarServidor() {
+            if (!confirm('¿Estás seguro de apagar el servidor local?')) return;
+            try { await fetch('/shutdown', { method: 'POST' }); } catch (e) {}
+            document.body.innerHTML = '<div class="flex flex-col items-center justify-center min-h-screen text-center p-4"><div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-3"><i class="fa-solid fa-power-off text-xl"></i></div><h1 class="text-lg font-bold">Servidor Apagado</h1><p class="text-xs text-slate-500 mt-1">Ya puedes cerrar esta pestaña.</p></div>';
+        }
+
+        inicializarInfo();
+        cargar();
+    </script>
+</body>
+</html>
