@@ -1,37 +1,47 @@
 # ☁️ Mi Nube Local
 
-Servidor de archivos HTTP ligero y de alto rendimiento para redes locales (LAN). Permite transferir, organizar y previsualizar archivos entre computadoras y dispositivos móviles sin depender de internet ni servicios externos.
+[![Apoyar en Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/paezreyes08)
+
+Servidor de archivos HTTP ligero y de alto rendimiento para redes locales (LAN). Permite transferir, organizar y compartir archivos entre tu PC con Windows y tus dispositivos móviles o tabletas sin depender de internet ni cables.
 
 ---
 
-## 📥 Descarga rápida (Windows — Recomendado)
+## 📥 Descarga Rápida (Windows)
 
-No necesitas instalar Python ni configurar nada. Solo descarga el ejecutable listo para usar:
+No necesitas instalar Python ni configurar dependencias para usar el programa:
 
-👉 **[Descargar MiNubeLocal.exe (Última versión)](https://github.com/PaezReyes08/Mi-nube-local/releases/latest)**
-
-### Cómo usarlo en 3 pasos:
-1. Descarga **`MiNubeLocal.exe`** desde el enlace de arriba (en la sección **Assets**).
-2. Haz doble clic sobre el archivo. El programa creará automáticamente una carpeta llamada `archivos` junto al ejecutable y abrirá la interfaz en tu navegador.
-3. Cuando Windows muestre la alerta de seguridad del Firewall, marca **Redes privadas** y pulsa **Permitir acceso** para que tus celulares y otras PC de la misma red Wi-Fi puedan conectarse.
+1. Ve a la sección de **[Releases](https://github.com/PaezReyes08/Mi-nube-local/releases/latest)**.
+2. Descarga el archivo **`MiNubeLocal.exe`**.
+3. Ejecútalo directamente (si Windows SmartScreen muestra un aviso por ser una aplicación independiente, haz clic en **Más información** -> **Ejecutar de todas formas**).
 
 ---
 
-## ✨ Características principales
+## ✨ Características Principales
 
-* **Transferencia directa por streaming:** Soporta archivos de hasta **10 GB** sin saturar la memoria RAM ni perder velocidad.
-* **Vista previa universal integrada:** Reproduce videos, música, imágenes y documentos PDF directamente desde el navegador del celular o PC sin descargarlos primero.
-* **Conexión instantánea por QR:** Genera un código QR en pantalla con tu IP local para entrar desde cualquier teléfono escaneándolo con la cámara.
-* **Organización automática:** Clasifica y estructura el almacenamiento en categorías (`Imágenes`, `Documentos`, `Videos`, `Audios` y `Otros`).
-* **100% Privado y sin internet:** Todo el tráfico ocurre exclusivamente dentro de tu router local.
+* **Transferencia ultrarrápida por Wi-Fi / LAN:** Aprovecha la velocidad máxima de tu red local sin consumir datos móviles ni subir archivos a servidores externos.
+* **Acceso multiplataforma:** Funciona desde cualquier navegador web en Android, iOS, Windows, macOS o Linux.
+* **Conexión instantánea por QR:** Genera un código QR en pantalla para abrir tu nube local desde el celular con un solo escaneo.
+* **Ejecutable portable:** Todo empaquetado en un único archivo `.exe` listo para usar.
 
 ---
 
-## 🛠️ Ejecución desde el código fuente (Opcional — Para desarrolladores)
+## 🚀 Cómo usarlo
 
-Si usas Linux, macOS o prefieres ejecutar el servidor directamente con Python:
+1. Abre **`MiNubeLocal.exe`** en tu computadora con Windows.
+2. Selecciona la carpeta que deseas compartir en tu red local.
+3. Escanea el código QR con tu teléfono (asegúrate de estar conectado a la misma red Wi-Fi) o ingresa la dirección IP local que muestra la aplicación en tu navegador.
+4. Sube, descarga o explora tus archivos al instante.
 
-1. **Descarga el código:**
-   ```bash
-   git clone [https://github.com/PaezReyes08/Mi-nube-local.git](https://github.com/PaezReyes08/Mi-nube-local.git)
-   cd Mi-nube-local
+---
+
+## 🛠️ Ejecución desde el código fuente (Opcional)
+
+Si eres desarrollador y deseas modificar o ejecutar el proyecto desde Python:
+
+```bash
+git clone [https://github.com/PaezReyes08/Mi-nube-local.git](https://github.com/PaezReyes08/Mi-nube-local.git)
+cd Mi-nube-local
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python main.py
